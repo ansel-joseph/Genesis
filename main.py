@@ -1,39 +1,130 @@
 
 import pygame
 import sys
+import math
+import random
 
-# Initialize Pygame
 pygame.init()
 
-# Create the game window
+# WINDOW
 WIDTH = 1000
 HEIGHT = 650
 
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("GENESIS")
 
-# Game clock
 clock = pygame.time.Clock()
 
-# Main game loop
+# WORLD SETTINGS
+TILE_SIZE = 16
+WORLD_WIDTH = 100
+WORLD_HEIGHT = 80
+
+# CAMERA
+camera_x = (WORLD_WIDTH * TILE_SIZE - WIDTH) / 2
+camera_y = (WORLD_HEIGHT * TILE_SIZE - HEIGHT) / 2
+
+CAMERA_SPEED = 450
+
+# TERRAIN COLOURS
+GRASS = [
+    (88, 145, 75),
+    (94, 153, 80),
+    (82, 138, 70),
+    (101, 158, 85)
+]
+
+WATER = (55, 125, 175)
+SAND = (190, 174, 115)
+
+# GENERATE WORLD
+random.seed(42)
+
+world = []
+
+for y in range(WORLD_HEIGHT):
+    row = []
+
+    for x in range(WORLD_WIDTH):
+
+        # Winding river
+        river_y = 40 + int(7 * math.sin(x / 10))
+
+        distance = abs(y - river_y)
+
+        if distance <= 2:
+            tile = WATER
+
+        elif distance == 3:
+            tile = SAND
+
+        else:
+            tile = random.choice(GRASS)
+
+        row.append(tile)
+
+    world.append(row)
+
+
+# MAIN GAME LOOP
 running = True
 
 while running:
 
-    # Handle events
+    dt = clock.tick(60) / 1000
+
+    # EVENTS
     for event in pygame.event.get():
+
         if event.type == pygame.QUIT:
             running = False
 
-    # Background colour
-    screen.fill((25, 30, 35))
+    # CAMERA MOVEMENT
+    keys = pygame.key.get_pressed()
 
-    # Update the display
+    if keys[pygame.K_w] or keys[pygame.K_UP]:
+        camera_y -= CAMERA_SPEED * dt
+
+    if keys[pygame.K_s] or keys[pygame.K_DOWN]:
+        camera_y += CAMERA_SPEED * dt
+
+    if keys[pygame.K_a] or keys[pygame.K_LEFT]:
+        camera_x -= CAMERA_SPEED * dt
+
+    if keys[pygame.K_d] or keys[pygame.K_RIGHT]:
+        camera_x += CAMERA_SPEED * dt
+
+    # CAMERA BOUNDARIES
+    max_x = WORLD_WIDTH * TILE_SIZE - WIDTH
+    max_y = WORLD_HEIGHT * TILE_SIZE - HEIGHT
+
+    camera_x = max(0, min(camera_x, max_x))
+    camera_y = max(0, min(camera_y, max_y))
+
+    # DRAW WORLD
+    screen.fill((0, 0, 0))
+
+    start_x = int(camera_x // TILE_SIZE)
+    start_y = int(camera_y // TILE_SIZE)
+
+    end_x = min(WORLD_WIDTH, int((camera_x + WIDTH) // TILE_SIZE) + 1)
+    end_y = min(WORLD_HEIGHT, int((camera_y + HEIGHT) // TILE_SIZE) + 1)
+
+    for y in range(start_y, end_y):
+        for x in range(start_x, end_x):
+
+            colour = world[y][x]
+
+            screen_x = x * TILE_SIZE - camera_x
+            screen_y = y * TILE_SIZE - camera_y
+
+            pygame.draw.rect(
+                screen,
+                colour,
+                (screen_x, screen_y, TILE_SIZE, TILE_SIZE)
+            )
+
     pygame.display.flip()
 
-    # Limit the game to 60 FPS
-    clock.tick(60)
-
-# Close Pygame
 pygame.quit()
 sys.exit()
