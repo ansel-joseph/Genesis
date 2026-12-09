@@ -3,6 +3,7 @@ import pygame
 import sys
 import math
 import random
+import json 
 
 pygame.init()
 
@@ -20,6 +21,20 @@ game_time = 6 * 60  # Minutes since midnight
 game_day = 1
 
 TIME_SPEED = 10  # Simulated minutes per real second
+
+# LOAD PREVIOUS SIMULATION TIME
+try:
+    with open("genesis_save.json", "r") as save_file:
+        save_data = json.load(save_file)
+
+        game_time = save_data["game_time"]
+        game_day = save_data["game_day"]
+
+    print("Previous simulation restored!")
+
+except (FileNotFoundError, json.JSONDecodeError, KeyError):
+    print("No previous save found. Starting a new world.")
+
 
 # WORLD SETTINGS
 TILE_SIZE = 16
@@ -213,9 +228,6 @@ while running:
                 (screen_x + 5, screen_y + 4, 7, 4)
             )
 
-
-    pygame.display.flip()
-    
     # DISPLAY SIMULATION TIME
     hours = int(game_time // 60)
     minutes = int(game_time % 60)
@@ -230,6 +242,20 @@ while running:
 
     screen.blit(time_text, (20, 20))
 
+    pygame.display.flip()
+    
+
+# SAVE SIMULATION TIME
+save_data = {
+    "game_time": game_time,
+    "game_day": game_day
+}
+
+with open("genesis_save.json", "w") as save_file:
+    json.dump(save_data, save_file, indent=4)
+
+print("GENESIS saved successfully!")
 
 pygame.quit()
 sys.exit()
+
