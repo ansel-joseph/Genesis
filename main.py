@@ -65,6 +65,22 @@ for y in range(WORLD_HEIGHT):
 
     world.append(row)
 
+# GENERATE WORLD OBJECTS
+objects = []
+
+for y in range(WORLD_HEIGHT):
+    for x in range(WORLD_WIDTH):
+
+        # Only place objects on grass
+        if world[y][x] in GRASS and random.random() < 0.025:
+
+            object_type = random.choices(
+                ["tree", "bush", "rock"],
+                weights=[65, 25, 10]
+            )[0]
+
+            objects.append((x, y, object_type))
+
 
 # MAIN GAME LOOP
 running = True
@@ -123,6 +139,57 @@ while running:
                 colour,
                 (screen_x, screen_y, TILE_SIZE, TILE_SIZE)
             )
+
+    
+    # DRAW WORLD OBJECTS
+    for x, y, object_type in objects:
+
+        screen_x = int(x * TILE_SIZE - camera_x)
+        screen_y = int(y * TILE_SIZE - camera_y)
+
+        if object_type == "tree":
+
+            # Tree trunk
+            pygame.draw.rect(
+                screen, (105, 65, 35),
+                (screen_x + 6, screen_y + 7, 5, 10)
+            )
+
+            # Tree leaves
+            pygame.draw.rect(
+                screen, (35, 105, 45),
+                (screen_x - 3, screen_y - 7, 23, 17)
+            )
+
+            pygame.draw.rect(
+                screen, (48, 125, 53),
+                (screen_x + 1, screen_y - 10, 15, 18)
+            )
+
+        elif object_type == "bush":
+
+            pygame.draw.rect(
+                screen, (40, 110, 45),
+                (screen_x + 2, screen_y + 5, 13, 8)
+            )
+
+            pygame.draw.rect(
+                screen, (65, 140, 60),
+                (screen_x + 5, screen_y + 2, 9, 8)
+            )
+
+        elif object_type == "rock":
+
+            pygame.draw.rect(
+                screen, (105, 110, 110),
+                (screen_x + 3, screen_y + 5, 11, 8)
+            )
+
+            pygame.draw.rect(
+                screen, (145, 150, 145),
+                (screen_x + 5, screen_y + 4, 7, 4)
+            )
+
 
     pygame.display.flip()
 
