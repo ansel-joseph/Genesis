@@ -41,9 +41,11 @@ SAND = (190, 174, 115)
 random.seed(42)
 
 world = []
+collision_map = []
 
 for y in range(WORLD_HEIGHT):
     row = []
+    collision_row = []
 
     for x in range(WORLD_WIDTH):
 
@@ -54,16 +56,22 @@ for y in range(WORLD_HEIGHT):
 
         if distance <= 2:
             tile = WATER
+            blocked = True
 
         elif distance == 3:
             tile = SAND
+            blocked = False
 
         else:
             tile = random.choice(GRASS)
+            blocked = False
+
+        collision_row.append(blocked)
 
         row.append(tile)
 
     world.append(row)
+    collision_map.append(collision_row)
 
 # GENERATE WORLD OBJECTS
 objects = []
@@ -130,6 +138,7 @@ while running:
         for x in range(start_x, end_x):
 
             colour = world[y][x]
+            
 
             screen_x = x * TILE_SIZE - camera_x
             screen_y = y * TILE_SIZE - camera_y
