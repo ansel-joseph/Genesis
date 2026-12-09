@@ -15,6 +15,12 @@ pygame.display.set_caption("GENESIS")
 
 clock = pygame.time.Clock()
 
+# SIMULATION TIME
+game_time = 6 * 60  # Minutes since midnight
+game_day = 1
+
+TIME_SPEED = 10  # Simulated minutes per real second
+
 # WORLD SETTINGS
 TILE_SIZE = 16
 WORLD_WIDTH = 100
@@ -96,6 +102,14 @@ running = True
 while running:
 
     dt = clock.tick(60) / 1000
+
+    # ADVANCE SIMULATION TIME
+    game_time += TIME_SPEED * dt
+
+    if game_time >= 1440:
+        game_time -= 1440
+        game_day += 1
+
 
     # EVENTS
     for event in pygame.event.get():
@@ -201,6 +215,21 @@ while running:
 
 
     pygame.display.flip()
+    
+    # DISPLAY SIMULATION TIME
+    hours = int(game_time // 60)
+    minutes = int(game_time % 60)
+
+    time_font = pygame.font.SysFont("Arial", 24)
+
+    time_text = time_font.render(
+        f"Day {game_day} | {hours:02d}:{minutes:02d}",
+        True,
+        (255, 255, 255)
+    )
+
+    screen.blit(time_text, (20, 20))
+
 
 pygame.quit()
 sys.exit()
