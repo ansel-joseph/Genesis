@@ -12,6 +12,9 @@ WIDTH = 1000
 HEIGHT = 650
 
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
+
+# LIGHTING OVERLAY
+lighting_overlay = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
 pygame.display.set_caption("GENESIS")
 
 clock = pygame.time.Clock()
@@ -117,6 +120,18 @@ running = True
 while running:
 
     dt = clock.tick(60) / 1000
+    # LIGHTING SYSTEM
+    if 360 <= game_time < 1020:
+        light_level = 255
+
+    elif 1020 <= game_time < 1140:
+        light_level = 255 - int((game_time - 1020) / 120 * 255)
+
+    elif 1140 <= game_time or game_time < 300:
+        light_level = 0
+
+    else:
+        light_level = int((game_time - 300) / 60 * 255)
 
     # ADVANCE SIMULATION TIME
     game_time += TIME_SPEED * dt
@@ -241,6 +256,11 @@ while running:
     )
 
     screen.blit(time_text, (20, 20))
+
+    # APPLY LIGHTING
+    darkness = int((255 - light_level) * 0.65)
+    lighting_overlay.fill((0, 0, 20, darkness))
+    screen.blit(lighting_overlay, (0, 0))
 
     pygame.display.flip()
     
